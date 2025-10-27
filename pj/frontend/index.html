@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Recognition Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Image Recognition Prototype</h1>
+    
+    <form id="uploadForm" class="upload-form">
+      <input type="file" name="image" required>
+      <button type="submit">Upload</button>
+    </form>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const resultDiv = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      const response = await fetch("/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        const person = data.data;
+        resultDiv.innerHTML = `
+          <div class="card">
+            <h2>${person.name}</h2>
+            <p>Age: ${person.age}</p>
+            <p>Social Media:</p>
+            <ul>
+              <li><a href="${person.social_media.twitter}" target="_blank">Twitter</a></li>
+              <li><a href="${person.social_media.instagram}" target="_blank">Instagram</a></li>
+            </ul>
+          </div>
+        `;
+      } else {
+        resultDiv.innerHTML = `<div class="card not-found"><p>${data.message}</p></div>`;
+      }
+    });
+  </script>
+</body>
+</html>
